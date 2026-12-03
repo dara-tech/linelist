@@ -1,15 +1,26 @@
-import mysql.connector
+import os
 import sys
+from pathlib import Path
+import mysql.connector
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
+env_file = Path(__file__).resolve().parent.parent / '.env'
+if env_file.exists():
+    with open(env_file, 'r', encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith('#') and '=' in line:
+                k, v = line.split('=', 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
 conn = mysql.connector.connect(
-    host='mpi.nchads.gov.kh',
-    port=3306,
-    user='root_dmu',
-    password='deV@0926mp!*',
-    database='main_dbs'
+    host=os.getenv('DB_HOST', 'localhost'),
+    port=int(os.getenv('DB_PORT', 3306)),
+    user=os.getenv('DB_USER', 'root'),
+    password=os.getenv('DB_PASSWORD', ''),
+    database=os.getenv('DB_DATABASE', 'main_dbs')
 )
 cursor = conn.cursor(dictionary=True)
 

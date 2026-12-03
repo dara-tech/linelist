@@ -5,7 +5,7 @@
   "appType": "APP",
   "launch_path": "index.html",
   "icons": {
-    "48": "icon.png"
+    "48": "nchads-logo.png"
   },
   "developer": {
     "name": "HIV / VCCT Program Team",

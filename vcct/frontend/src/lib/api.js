@@ -1,7 +1,16 @@
 import axios from 'axios';
 
+export function resolveApiBase() {
+  if (typeof window !== 'undefined' && window.location.pathname.includes('/api/apps/')) {
+    return import.meta.env.VITE_API_BASE_URL || '/vcct-api';
+  }
+  return import.meta.env.VITE_STANDALONE_API_BASE || '/api';
+}
+
+export const API_BASE = resolveApiBase();
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: API_BASE,
   timeout: 30000,
 });
 
@@ -37,7 +46,7 @@ export function getExcelExportUrl(params) {
       query.append(k, v);
     }
   });
-  return `/api/linelist/vcct-export/excel?${query.toString()}`;
+  return `${API_BASE}/linelist/vcct-export/excel?${query.toString()}`;
 }
 
 export async function fetchArtVcctSummaryReport(params = {}) {
@@ -57,7 +66,7 @@ export function getArtVcctExcelExportUrl(params = {}) {
       query.append(k, v);
     }
   });
-  return `/api/reports/art-vcct-summary/excel?${query.toString()}`;
+  return `${API_BASE}/reports/art-vcct-summary/excel?${query.toString()}`;
 }
 
 export function getArtVcctSiteExcelExportUrl(params = {}) {
@@ -67,7 +76,7 @@ export function getArtVcctSiteExcelExportUrl(params = {}) {
       query.append(k, v);
     }
   });
-  return `/api/reports/art-vcct-sites/excel?${query.toString()}`;
+  return `${API_BASE}/reports/art-vcct-sites/excel?${query.toString()}`;
 }
 
 export async function fetchDataQualitySummary(params = {}) {
@@ -92,7 +101,7 @@ export function getDataQualityExcelExportUrl(params = {}) {
       query.append(k, v);
     }
   });
-  return `/api/data-quality/export/excel?${query.toString()}`;
+  return `${API_BASE}/data-quality/export/excel?${query.toString()}`;
 }
 
 export async function triggerFileDownload(url, filename) {

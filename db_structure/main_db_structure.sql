@@ -1672,42 +1672,8 @@ CREATE TABLE `tblcvtbdrug` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `synced_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`,`site_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-/*Table structure for table `tblcvtptdrug` */
 
-DROP TABLE IF EXISTS `tblcvtptdrug`;
-
-CREATE TABLE `tblcvtptdrug` (
-  `site_code` char(4) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `id` int NOT NULL,
-  `DrugName` char(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `Dose` char(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `Quantity` int NOT NULL,
-  `Freq` char(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `Form` char(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `Status` int NOT NULL,
-  `Da` date NOT NULL,
-  `Reason` char(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `Remark` char(6) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `Vid` char(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `synced_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`,`site_code`),
-  KEY `idx_tblcvtptdrug_vid_status_drug` (`Vid`,`Status`,`DrugName`),
-  KEY `idx_tblcvtptdrug_vid_status_da_drug` (`Vid`,`Status`,`Da`,`DrugName`),
-  KEY `idx_art_cvtptdrug_status_da_vid_drug` (`Status`,`Da`,`Vid`,`DrugName`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-/*Table structure for table `tbldistrict` */
-
-DROP TABLE IF EXISTS `tbldistrict`;
-
-CREATE TABLE `tbldistrict` (
-  `id` int NOT NULL,
-  `district_en` varchar(30) CHARACTER SET utf8mb3 NOT NULL,
   `district_kh` varchar(35) CHARACTER SET utf8mb3 NOT NULL,
   `province_id` int NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,

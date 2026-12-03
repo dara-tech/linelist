@@ -1,8 +1,13 @@
+import os
 import paramiko
+
+SERVER_IP = os.getenv("SERVER_IP", "192.168.1.46")
+USERNAME = os.getenv("SERVER_USER", "nchadsadmin")
+PASSWORD = os.getenv("SERVER_PASSWORD", "")
 
 ssh = paramiko.SSHClient()
 ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-ssh.connect('192.168.1.46', port=22, username='nchadsadmin', password='admin123', timeout=10)
+ssh.connect(SERVER_IP, port=22, username=USERNAME, password=PASSWORD, timeout=10)
 
 cmds = [
     'ps -fp 31494',
@@ -10,7 +15,7 @@ cmds = [
     'curl -sI http://localhost:3000',
     'cat /etc/os-release',
     'node -v; npm -v',
-    'echo admin123 | sudo -S systemctl list-units --type=service --state=running | grep -E "apache|http|node|vcct"'
+    f'echo {PASSWORD} | sudo -S systemctl list-units --type=service --state=running | grep -E "apache|http|node|vcct"'
 ]
 
 for cmd in cmds:
@@ -23,3 +28,4 @@ for cmd in cmds:
         print('ERR:', err)
 
 ssh.close()
+

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Table, FileSpreadsheet, RefreshCw, Loader2 } from 'lucide-react';
-import { Sidebar } from './components/layout/Sidebar';
+import { Table, LayoutDashboard, ShieldCheck, FileSpreadsheet, Building2, RefreshCw, Loader2 } from 'lucide-react';
+import nchadsLogo from './assets/nchads-logo.png';
 import { TopContextToolbar } from './components/layout/TopContextToolbar';
 import { KPISummary } from './components/linelist/KPISummary';
 import { DataTable, ALL_COLUMNS } from './components/linelist/DataTable';
@@ -11,9 +11,27 @@ import { ArtVcctSummaryReport } from './components/reports/ArtVcctSummaryReport'
 import { ArtVcctSiteReport } from './components/reports/ArtVcctSiteReport';
 import { fetchHierarchy, fetchMetadata, fetchVCCTLineList, getExcelExportUrl, triggerFileDownload } from './lib/api';
 
+const VALID_VIEWS = new Set(['linelist', 'analysis', 'data_quality', 'provincial_report', 'site_report']);
+
 export default function App() {
-  const [activeView, setActiveView] = useState('linelist');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const isDashboardWidget = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).has('dashboardItemId');
+  }, []);
+
+  const [activeView, setActiveView] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const requestedView = params.get('view');
+      if (requestedView && VALID_VIEWS.has(requestedView)) {
+        return requestedView;
+      }
+      if (params.has('dashboardItemId')) {
+        return 'analysis';
+      }
+    }
+    return 'linelist';
+  });
 
   const [hierarchy, setHierarchy] = useState({ provinces: [], ods: [], sites: [] });
   const [metadata, setMetadata] = useState({ targetGroups: [], patientTypes: [] });
@@ -57,6 +75,7 @@ export default function App() {
     rtriResult: '',
     unlinkedOnly: '',
     linkedOnly: '',
+    historyOfTest: '',
     search: '',
   }));
 
@@ -65,6 +84,125 @@ export default function App() {
 
   // Refresh trigger counter that increments on manual Run/Refresh click or filter changes
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  // Auto-expand parent DHIS2 Dashboard card & iframe to full remaining viewport height
+  useEffect(() => {
+    if (!isDashboardWidget) return;
+
+    let observer = null;
+    let parentWin = null;
+    let isUpdating = false;
+
+    const expandDashboardCard = () => {
+      if (isUpdating) return;
+      try {
+        const frame = window.frameElement;
+        if (!frame) return;
+        const parentDoc = frame.ownerDocument;
+        parentWin = parentDoc?.defaultView || window.parent;
+        if (!parentWin) return;
+
+        let gridItem = frame.parentElement;
+        const ancestors = [];
+        while (gridItem && gridItem !== parentDoc.body) {
+          ancestors.push(gridItem);
+          if (
+            gridItem.classList?.contains('react-grid-item') ||
+            gridItem.getAttribute('data-test')?.includes('dashboard-item')
+          ) {
+            break;
+          }
+          gridItem = gridItem.parentElement;
+        }
+
+        const hasGridItem =
+          gridItem &&
+          gridItem !== parentDoc.body &&
+          (gridItem.classList?.contains('react-grid-item') ||
+            gridItem.getAttribute('data-test')?.includes('dashboard-item'));
+
+        if (
+          hasGridItem &&
+          (gridItem.classList.contains('resizing') ||
+            gridItem.classList.contains('react-draggable-dragging'))
+        ) {
+          return;
+        }
+
+        const viewportH = parentWin.innerHeight || 800;
+        const frameRect = frame.getBoundingClientRect();
+        const frameTopInDoc = frameRect.top + (parentWin.scrollY || 0);
+        const topOffset = Math.min(Math.max(frameTopInDoc, 64), 220);
+        const targetFrameH = Math.max(560, Math.floor(viewportH - topOffset - 16));
+
+        isUpdating = true;
+
+        if (Math.abs(frameRect.height - targetFrameH) > 8) {
+          frame.style.height = `${targetFrameH}px`;
+          frame.style.minHeight = `${targetFrameH}px`;
+        }
+
+        for (const el of ancestors) {
+          if (el !== gridItem) {
+            if (el.style.height !== '100%') el.style.height = '100%';
+            if (el.style.minHeight !== `${targetFrameH}px`) {
+              el.style.minHeight = `${targetFrameH}px`;
+            }
+          }
+        }
+
+        if (hasGridItem) {
+          const itemRect = gridItem.getBoundingClientRect();
+          const headerOffset = Math.max(0, Math.round(frameRect.top - itemRect.top));
+          const targetCardH = targetFrameH + headerOffset;
+
+          if (Math.abs(itemRect.height - targetCardH) > 8) {
+            gridItem.style.height = `${targetCardH}px`;
+            gridItem.style.minHeight = `${targetCardH}px`;
+          }
+
+          const gridLayout = gridItem.parentElement;
+          if (gridLayout && gridLayout.classList?.contains('react-grid-layout')) {
+            const layoutRect = gridLayout.getBoundingClientRect();
+            const relativeTop = Math.max(0, Math.round(itemRect.top - layoutRect.top));
+            const neededLayoutH = relativeTop + targetCardH + 24;
+            if (parseFloat(gridLayout.style.minHeight || '0') < neededLayoutH) {
+              gridLayout.style.minHeight = `${neededLayoutH}px`;
+            }
+          }
+
+          if (!observer && typeof MutationObserver !== 'undefined') {
+            observer = new MutationObserver(() => expandDashboardCard());
+            observer.observe(gridItem, { attributes: true, attributeFilter: ['style', 'class'] });
+          }
+        }
+      } catch (_) {
+        // Ignore if cross-origin
+      } finally {
+        isUpdating = false;
+      }
+    };
+
+    expandDashboardCard();
+    const t1 = setTimeout(expandDashboardCard, 150);
+    const t2 = setTimeout(expandDashboardCard, 600);
+    const t3 = setTimeout(expandDashboardCard, 1500);
+
+    try {
+      parentWin = window.frameElement?.ownerDocument?.defaultView || window.parent;
+      parentWin?.addEventListener('resize', expandDashboardCard);
+    } catch (_) {}
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      if (observer) observer.disconnect();
+      try {
+        parentWin?.removeEventListener('resize', expandDashboardCard);
+      } catch (_) {}
+    };
+  }, [isDashboardWidget]);
 
   // Initial metadata
   useEffect(() => {
@@ -139,6 +277,7 @@ export default function App() {
       rtriResult: '',
       unlinkedOnly: '',
       linkedOnly: '',
+      historyOfTest: '',
       search: '',
     });
     setRefreshTrigger((prev) => prev + 1);
@@ -178,15 +317,11 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[var(--app-canvas)] font-sans text-slate-900">
-      {/* App Sidebar (npdcapture style) */}
-      <Sidebar
-        activeView={activeView}
-        onSelectView={setActiveView}
-        isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
-      />
-
+    <div
+      className={`flex flex-col bg-[var(--app-canvas)] font-sans text-slate-900 ${
+        isDashboardWidget ? 'h-screen overflow-hidden' : 'min-h-screen'
+      }`}
+    >
       {/* Main App Container */}
       <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
         {/* Top Context Toolbar with Pill Selectors & Modal Popups (npdcapture pattern) */}
@@ -209,25 +344,48 @@ export default function App() {
           onApplyColumns={handleApplyColumns}
         />
 
-        {activeView === 'linelist' ? (
-          <div className="flex-1 flex flex-col min-h-0 bg-slate-50/50">
-            {/* 1. Full-Width Sticky Sub-Header Bar (Consistent across all pages, no outer padding) */}
-            <div className="sticky top-0 z-20 w-full border-b border-slate-200/90 bg-white/95 px-4 py-2 backdrop-blur-xs shadow-2xs flex flex-wrap items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-lg bg-sky-500/10 text-sky-700 flex items-center justify-center border border-sky-200/50">
-                  <Table className="h-4 w-4" />
-                </div>
-                <h1 className="text-sm font-bold text-slate-800 tracking-tight flex items-center gap-2">
-                  <span>បញ្ជីឈ្មោះអ្នកទទួលសេវា VCCT</span>
-                  {pagination.total !== undefined && (
-                    <span className="text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full shadow-2xs">
-                      {pagination.total.toLocaleString()} កំណត់ត្រា
-                    </span>
-                  )}
-                </h1>
-              </div>
+        {/* Compact Navigation & Action Sub-Header */}
+        <div className="w-full border-b border-slate-200/90 bg-white px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2">
+            <img src={nchadsLogo} alt="NCHADS Logo" className="h-6 w-6 object-contain shrink-0" />
+            <span className="text-[13px] font-bold text-slate-800 tracking-tight">VCCT</span>
+            {activeView === 'linelist' && pagination.total !== undefined && (
+              <span className="text-[11px] font-bold tabular-nums text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+                {pagination.total.toLocaleString()} កំណត់ត្រា
+              </span>
+            )}
+          </div>
 
-              <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-0.5 rounded-lg bg-slate-100 p-0.5 text-xs">
+              {[
+                { id: 'linelist', label: 'បញ្ជីឈ្មោះ', Icon: Table },
+                { id: 'analysis', label: 'វិភាគតាមក្រុម', Icon: LayoutDashboard },
+                { id: 'data_quality', label: 'គុណភាពទិន្នន័យ', Icon: ShieldCheck },
+                { id: 'provincial_report', label: 'របាយការណ៍ខេត្ត', Icon: FileSpreadsheet },
+                { id: 'site_report', label: 'របាយការណ៍មូលដ្ឋាន', Icon: Building2 },
+              ].map(({ id, label, Icon }) => {
+                const active = activeView === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveView(id)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-white text-[var(--app-header-bar-bg)] shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeView === 'linelist' && (
+              <>
                 <button
                   type="button"
                   onClick={handleRun}
@@ -236,7 +394,7 @@ export default function App() {
                   title="ទាញទិន្នន័យឡើងវិញ (Refresh)"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 text-slate-400 ${isLoading ? 'animate-spin text-sky-500' : ''}`} />
-                  <span>{isLoading ? 'កំពុងទាញយក...' : 'ផ្ទុកឡើងវិញ'}</span>
+                  <span>{isLoading ? 'កំពុងទាញ...' : 'ផ្ទុកឡើងវិញ'}</span>
                 </button>
                 <button
                   type="button"
@@ -250,10 +408,15 @@ export default function App() {
                   ) : (
                     <FileSpreadsheet className="h-3.5 w-3.5 text-white" />
                   )}
-                  <span>{isExportingExcel ? 'កំពុងបង្កើត...' : 'ទាញយក Excel'}</span>
+                  <span>{isExportingExcel ? 'កំពុងបង្កើត...' : 'Excel'}</span>
                 </button>
-              </div>
-            </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {activeView === 'linelist' ? (
+          <div className="flex-1 flex flex-col min-h-0 bg-slate-50/50">
 
             {/* Scrollable Workspace: KPI cards + Line List Table */}
             <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
@@ -269,6 +432,7 @@ export default function App() {
                     rtriResult: '',
                     unlinkedOnly: '',
                     linkedOnly: '',
+                    historyOfTest: '',
                   }));
                   setRefreshTrigger((prev) => prev + 1);
                 }}

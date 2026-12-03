@@ -11,9 +11,9 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
-SERVER_IP = "192.168.1.46"
-USERNAME = "nchadsadmin"
-PASSWORD = "admin123"
+SERVER_IP = os.getenv("SERVER_IP", "192.168.1.46")
+USERNAME = os.getenv("SERVER_USER", "nchadsadmin")
+PASSWORD = os.getenv("SERVER_PASSWORD", "")
 
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ARCHIVE_PATH = os.path.join(os.environ.get("TEMP", "C:/Windows/Temp"), "vcct_backend.tar.gz")
@@ -89,3 +89,4 @@ try:
         print("\n✅ VCCT Backend API successfully deployed and accessible over network!")
 except Exception as e:
     print(f"[!] Workstation direct check note: {e}")
+

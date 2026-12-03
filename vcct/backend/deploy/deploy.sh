@@ -49,15 +49,19 @@ fi
 
 # Ensure .env exists
 if [ ! -f "${APP_DIR}/.env" ]; then
-    cat << 'EOF' > "${APP_DIR}/.env"
+    if [ -f "${PARENT_DIR}/.env.example" ]; then
+        cp "${PARENT_DIR}/.env.example" "${APP_DIR}/.env"
+    else
+        cat << 'EOF' > "${APP_DIR}/.env"
 PORT=5000
-DB_HOST=mpi.nchads.gov.kh
+DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_USER=root_dmu
-DB_PASSWORD=deV@0926mp!*
+DB_USER=root
+DB_PASSWORD=
 DB_DATABASE=main_dbs
 CORS_ORIGIN=*
 EOF
+    fi
 fi
 
 echo "[5/7] Installing Node.js dependencies..."

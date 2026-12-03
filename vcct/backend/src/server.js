@@ -20,11 +20,24 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 }));
 
+// Allow Chrome Private Network Access (required for http://192.168.x.x from browser)
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Access-Control-Request-Private-Network');
+    return res.sendStatus(204);
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Mount API routes
+// Mount API routes (supports standard /api and DHIS2 reverse proxy /vcct-api)
 app.use('/api', apiRoutes);
+app.use('/vcct-api', apiRoutes);
 
 // Resolve frontend static files path (checks multiple standard locations)
 const possibleDistPaths = [
@@ -46,9 +59,9 @@ if (clientDistPath) {
   console.log(`📦 Serving frontend static build from: ${clientDistPath}`);
   app.use(express.static(clientDistPath));
 
-  // SPA fallback for HTML5 History API (routes other than /api return index.html)
+  // SPA fallback for HTML5 History API (routes other than /api and /vcct-api return index.html)
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) {
+    if (req.path.startsWith('/api') || req.path.startsWith('/vcct-api')) {
       return next();
     }
     res.sendFile(path.join(clientDistPath, 'index.html'));

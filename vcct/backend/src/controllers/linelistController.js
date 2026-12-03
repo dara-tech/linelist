@@ -1,6 +1,23 @@
 import { getDbPool } from '../config/db.js';
 import { generateVCCTExcelWorkbook } from '../services/excelService.js';
 
+const RETEST_UUIC_JOIN_SQL = `
+  LEFT JOIN (
+    SELECT
+      uuic,
+      MIN(CONCAT(DATE_FORMAT(registration_date, '%Y-%m-%d'), '|', LPAD(site_code, 10, '0'), '|', LPAD(vcct_id, 12, '0'))) AS first_visit_key
+    FROM vccts
+    WHERE uuic IS NOT NULL AND uuic != ''
+    GROUP BY uuic
+    HAVING COUNT(*) > 1
+  ) ru ON v.uuic = ru.uuic
+`;
+const RETEST_UUIC_MATCH_SQL = `(
+  ru.first_visit_key IS NOT NULL
+  AND CONCAT(DATE_FORMAT(v.registration_date, '%Y-%m-%d'), '|', LPAD(v.site_code, 10, '0'), '|', LPAD(v.vcct_id, 12, '0')) > ru.first_visit_key
+)`;
+const RETEST_CONDITION_SQL = `(v.history_of_test = 2 OR ${RETEST_UUIC_MATCH_SQL})`;
+
 export async function getVCCTLineList(req, res) {
   try {
     const page = parseInt(req.query.page || '1', 10);
@@ -53,6 +70,14 @@ export async function getVCCTLineList(req, res) {
       conditions.push('v.rtri_result_id = ?');
       params.push(req.query.rtriResult);
     }
+    if (req.query.historyOfTest) {
+      if (String(req.query.historyOfTest) === '2') {
+        conditions.push(RETEST_CONDITION_SQL);
+      } else {
+        conditions.push('v.history_of_test = ?');
+        params.push(req.query.historyOfTest);
+      }
+    }
     if (req.query.search && req.query.search.trim()) {
       const q = `%${req.query.search.trim()}%`;
       conditions.push('(v.pmrs_code LIKE ? OR v.hts_code LIKE ? OR v.uuic LIKE ? OR s.site_name LIKE ?)');
@@ -75,9 +100,11 @@ export async function getVCCTLineList(req, res) {
         SUM(CASE WHEN v.hiv_result = 3 THEN 1 ELSE 0 END) AS inconclusiveCount,
         SUM(CASE WHEN v.rtri_result_id = 1 THEN 1 ELSE 0 END) AS recentCount,
         SUM(CASE WHEN v.rtri_result_id = 2 THEN 1 ELSE 0 END) AS longTermCount,
-        SUM(CASE WHEN v.hiv_result = 2 AND v.refer_to_service_id = 1 THEN 1 ELSE 0 END) AS linkedToCareCount
+        SUM(CASE WHEN v.hiv_result = 2 AND v.refer_to_service_id = 1 THEN 1 ELSE 0 END) AS linkedToCareCount,
+        SUM(CASE WHEN ${RETEST_CONDITION_SQL} THEN 1 ELSE 0 END) AS retestCount
       FROM vccts v
       ${siteJoinKpi}
+      ${RETEST_UUIC_JOIN_SQL}
       WHERE ${whereClause}
     `;
 
@@ -87,6 +114,7 @@ export async function getVCCTLineList(req, res) {
     const reactive = Number(kpiRow?.reactiveCount || 0);
     const recent = Number(kpiRow?.recentCount || 0);
     const linked = Number(kpiRow?.linkedToCareCount || 0);
+    const retest = Number(kpiRow?.retestCount || 0);
     const unlinked = reactive > linked ? reactive - linked : 0;
     const unlinkedRate = reactive > 0 ? parseFloat(((unlinked / reactive) * 100).toFixed(1)) : 0;
 
@@ -103,6 +131,8 @@ export async function getVCCTLineList(req, res) {
       linkageRate: reactive > 0 ? parseFloat(((linked / reactive) * 100).toFixed(1)) : 0,
       unlinkedCount: unlinked,
       unlinkedRate: unlinkedRate,
+      retestCount: retest,
+      retestRate: total > 0 ? parseFloat(((retest / total) * 100).toFixed(1)) : 0,
     };
 
     // 2. Main Paginated Records
@@ -132,6 +162,7 @@ export async function getVCCTLineList(req, res) {
         v.patient_type_id,
         COALESCE(NULLIF(tg.Targroupkh, ''), tg.Targroup, 'ប្រជាជនទូទៅ') AS target_group_name,
         v.history_of_test,
+        CASE WHEN ${RETEST_UUIC_MATCH_SQL} THEN 1 ELSE 0 END AS is_cross_retest,
         v.history_of_test_result,
         v.is_agree_test_hiv,
         v.combo_result,
@@ -156,6 +187,7 @@ export async function getVCCTLineList(req, res) {
       LEFT JOIN tbltargroup tg ON v.patient_type_id = tg.Tid
       LEFT JOIN tbloccupation occ ON v.occupation_id = occ.OcID
       LEFT JOIN vcct_line_test_results ltr ON v.site_code = ltr.site_code AND v.vcct_id = ltr.vcct_id
+      ${RETEST_UUIC_JOIN_SQL}
       WHERE ${whereClause}
       ORDER BY v.registration_date DESC, v.vcct_id DESC
       LIMIT ? OFFSET ?
@@ -283,6 +315,14 @@ export async function exportVCCTExcel(req, res) {
       conditions.push('v.rtri_result_id = ?');
       params.push(req.query.rtriResult);
     }
+    if (req.query.historyOfTest) {
+      if (String(req.query.historyOfTest) === '2') {
+        conditions.push(RETEST_CONDITION_SQL);
+      } else {
+        conditions.push('v.history_of_test = ?');
+        params.push(req.query.historyOfTest);
+      }
+    }
     if (req.query.search && req.query.search.trim()) {
       const q = `%${req.query.search.trim()}%`;
       conditions.push('(v.pmrs_code LIKE ? OR v.hts_code LIKE ? OR v.uuic LIKE ? OR s.site_name LIKE ?)');
@@ -329,6 +369,7 @@ export async function exportVCCTExcel(req, res) {
       LEFT JOIN tbloccupation occ ON v.occupation_id = occ.OcID
       LEFT JOIN vcct_refer_to_services rts ON v.refer_to_service_id = rts.id
       LEFT JOIN vcct_line_test_results ltr ON v.site_code = ltr.site_code AND v.vcct_id = ltr.vcct_id
+      ${RETEST_UUIC_JOIN_SQL}
       WHERE ${whereClause}
       ORDER BY v.registration_date DESC, v.vcct_id DESC
       LIMIT 100000

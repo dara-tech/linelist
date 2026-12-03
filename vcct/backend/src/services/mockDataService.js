@@ -19,6 +19,7 @@ const ODS = [
 ];
 
 const SITES = [
+
   { site_code: '1001', site_name: 'National Maternal and Child Health Center (NMCHC)', od_code: '0101', province_id: 1 },
   { site_code: '1002', site_name: 'Calmette Hospital VCCT', od_code: '0102', province_id: 1 },
   { site_code: '1003', site_name: 'Khmer-Soviet Friendship Hospital VCCT', od_code: '0101', province_id: 1 },

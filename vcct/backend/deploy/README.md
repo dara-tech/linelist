@@ -2,7 +2,7 @@
 
 **Target Server:** `192.168.1.46` (Ubuntu 26.04 LTS on VMware ESXi)  
 **API URL:** `http://192.168.1.46:5000/`  
-**Database:** `mpi.nchads.gov.kh:3306` (`main_dbs`)  
+**Database:** Configured via `.env` (`DB_HOST`, `DB_PORT`, `DB_DATABASE`)  
 
 ---
 
@@ -51,7 +51,7 @@ npm run deploy
 SSH into the server:
 ```bash
 ssh nchadsadmin@192.168.1.46
-# Password: admin123
+# Use SSH key or enter your server password when prompted
 ```
 
 Useful commands:

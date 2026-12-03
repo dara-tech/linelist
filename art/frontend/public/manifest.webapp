@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "name": "ART TPT Dashboard",
+  "description": "DHIS2 TPT Dashboard & Patient Line List (08, 10.4, 10.5) bridging main_dbs PreART/ART records",
+  "appType": "APP",
+  "launch_path": "index.html",
+  "icons": {
+    "48": "nchads-logo.png"
+  },
+  "developer": {
+    "name": "HIV / ART Program Team",
+    "url": "https://mpi.nchads.gov.kh"
+  },
+  "default_locale": "en",
+  "activities": {
+    "dhis": {
+      "href": "*"
+    }
+  }
+}

@@ -2,9 +2,9 @@ import paramiko
 import sys
 import os
 
-SERVER_IP = "192.168.1.46"
-USERNAME = "nchadsadmin"
-PASSWORD = "admin123"
+SERVER_IP = os.getenv("SERVER_IP", "192.168.1.46")
+USERNAME = os.getenv("SERVER_USER", "nchadsadmin")
+PASSWORD = os.getenv("SERVER_PASSWORD", "")
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')

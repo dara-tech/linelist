@@ -1,18 +1,23 @@
+import os
 import paramiko
 import sys
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
+SERVER_IP = os.getenv("SERVER_IP", "192.168.1.46")
+USERNAME = os.getenv("SERVER_USER", "nchadsadmin")
+PASSWORD = os.getenv("SERVER_PASSWORD", "")
+
 ssh = paramiko.SSHClient()
 ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-ssh.connect('192.168.1.46', port=22, username='nchadsadmin', password='admin123', timeout=10)
+ssh.connect(SERVER_IP, port=22, username=USERNAME, password=PASSWORD, timeout=10)
 
 commands = [
-    "echo admin123 | sudo -S mkdir -p /opt/vcct-frontend",
-    "echo admin123 | sudo -S chown -R nchadsadmin:nchadsadmin /opt/vcct-frontend",
+    f"echo {PASSWORD} | sudo -S mkdir -p /opt/vcct-frontend",
+    f"echo {PASSWORD} | sudo -S chown -R {USERNAME}:{USERNAME} /opt/vcct-frontend",
     "cp -r /opt/vcct-repo/vcct/frontend/dist /opt/vcct-frontend/",
-    "echo admin123 | sudo -S ufw allow 8000/tcp",
+    f"echo {PASSWORD} | sudo -S ufw allow 8000/tcp",
 ]
 
 for cmd in commands:
@@ -123,12 +128,12 @@ stdin, stdout, stderr = ssh.exec_command("cd /opt/vcct-frontend && npm install -
 stdout.channel.recv_exit_status()
 print(stdout.read().decode())
 
-stdin, stdout, stderr = ssh.exec_command("echo admin123 | sudo -S cp /tmp/vcct-frontend.service /etc/systemd/system/vcct-frontend.service")
+stdin, stdout, stderr = ssh.exec_command(f"echo {PASSWORD} | sudo -S cp /tmp/vcct-frontend.service /etc/systemd/system/vcct-frontend.service")
 stdout.channel.recv_exit_status()
 
 # Enable and start service
 print("Starting vcct-frontend.service...")
-stdin, stdout, stderr = ssh.exec_command("echo admin123 | sudo -S systemctl daemon-reload && echo admin123 | sudo -S systemctl enable vcct-frontend.service && echo admin123 | sudo -S systemctl restart vcct-frontend.service")
+stdin, stdout, stderr = ssh.exec_command(f"echo {PASSWORD} | sudo -S systemctl daemon-reload && echo {PASSWORD} | sudo -S systemctl enable vcct-frontend.service && echo {PASSWORD} | sudo -S systemctl restart vcct-frontend.service")
 stdout.channel.recv_exit_status()
 
 import time

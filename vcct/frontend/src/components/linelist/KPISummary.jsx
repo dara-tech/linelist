@@ -7,6 +7,7 @@ import {
   Clock, 
   ChevronDown, 
   ChevronUp,
+  RotateCcw,
 } from 'lucide-react';
 
 export function KPISummary({ 
@@ -25,18 +26,31 @@ export function KPISummary({
   const linked = kpis.linkedToCareCount || 0;
   const unlinked = kpis.unlinkedCount !== undefined ? kpis.unlinkedCount : (reactive > linked ? reactive - linked : 0);
   const recent = kpis.recentCount || 0;
+  const retest = kpis.retestCount || 0;
 
   const reactiveRate = kpis.reactiveRate || (total > 0 ? ((reactive / total) * 100).toFixed(1) : 0);
   const linkageRate = kpis.linkageRate || (reactive > 0 ? ((linked / reactive) * 100).toFixed(1) : 0);
   const unlinkedRate = kpis.unlinkedRate || (reactive > 0 ? ((unlinked / reactive) * 100).toFixed(1) : 0);
   const recencyRate = kpis.recencyRate || (reactive > 0 ? ((recent / reactive) * 100).toFixed(1) : 0);
+  const retestRate = kpis.retestRate !== undefined ? kpis.retestRate : (total > 0 ? ((retest / total) * 100).toFixed(1) : 0);
 
   // Active status checks
   const isLinkedActive = filters?.linkedOnly === 'true';
   const isUnlinkedActive = filters?.unlinkedOnly === 'true';
   const isRecentActive = filters?.rtriResult === '1';
-  const isReactiveActive = filters?.hivResult === '2' && !filters?.unlinkedOnly && !filters?.linkedOnly && !filters?.rtriResult;
-  const isAllActive = !filters?.hivResult && !filters?.unlinkedOnly && !filters?.linkedOnly && !filters?.rtriResult;
+  const isRetestActive = filters?.historyOfTest === '2';
+  const isReactiveActive =
+    filters?.hivResult === '2' &&
+    !filters?.unlinkedOnly &&
+    !filters?.linkedOnly &&
+    !filters?.rtriResult &&
+    !filters?.historyOfTest;
+  const isAllActive =
+    !filters?.hivResult &&
+    !filters?.unlinkedOnly &&
+    !filters?.linkedOnly &&
+    !filters?.rtriResult &&
+    !filters?.historyOfTest;
 
   const applyPreset = (newPreset) => {
     if (onBatchChangeFilter) {
@@ -48,8 +62,8 @@ export function KPISummary({
 
   return (
     <div className="px-4 pt-2.5 pb-1">
-      {/* 5 Consistent Pulse KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      {/* 6 Consistent Pulse KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* 1. Total Tested */}
         <button
           type="button"
@@ -62,28 +76,29 @@ export function KPISummary({
                 unlinkedOnly: '',
                 linkedOnly: '',
                 rtriResult: '',
+                historyOfTest: '',
               });
             }
           }}
-          className={`group flex flex-col justify-between h-[76px] rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+          className={`group flex flex-col justify-between min-h-[92px] rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer shadow-xs hover:shadow-md ${
             isAllActive
               ? 'border-sky-400 bg-sky-50/20 ring-2 ring-sky-500/20 shadow-xs'
               : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between w-full h-5">
-            <span className="text-[11.5px] font-medium text-slate-600 flex items-center gap-1.5">
-              <span className="p-1 rounded-md bg-sky-50 text-sky-600">
-                <Users className="h-3 w-3" />
+            <span className="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="p-1.5 rounded-lg bg-sky-50 text-sky-600">
+                <Users className="h-4 w-4" />
               </span>
               ធ្វើតេស្តសរុប
             </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">
+            <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
               100%
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold font-mono tracking-tight text-slate-900">
+            <span className="text-[28px] xl:text-[32px] font-black font-sans tabular-nums leading-none tracking-tight text-slate-900">
               {total.toLocaleString()}
             </span>
           </div>
@@ -98,18 +113,19 @@ export function KPISummary({
               unlinkedOnly: '',
               linkedOnly: '',
               rtriResult: '',
+              historyOfTest: '',
             });
           }}
-          className={`group flex flex-col justify-between h-[76px] rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+          className={`group flex flex-col justify-between min-h-[92px] rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer shadow-xs hover:shadow-md ${
             isReactiveActive
               ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-500/20 shadow-xs'
               : 'border-slate-200/90 bg-white hover:border-rose-200 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between w-full h-5">
-            <span className="text-[11.5px] font-medium text-slate-600 flex items-center gap-1.5">
-              <span className="p-1 rounded-md bg-rose-50 text-rose-600">
-                <Activity className="h-3 w-3" />
+            <span className="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="p-1.5 rounded-lg bg-rose-50 text-rose-600">
+                <Activity className="h-4 w-4" />
               </span>
               វិជ្ជមាន
             </span>
@@ -118,7 +134,7 @@ export function KPISummary({
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold font-mono tracking-tight text-rose-600">
+            <span className="text-[28px] xl:text-[32px] font-black font-sans tabular-nums leading-none tracking-tight text-rose-600">
               {reactive.toLocaleString()}
             </span>
           </div>
@@ -133,18 +149,19 @@ export function KPISummary({
               hivResult: isLinkedActive ? '' : '2',
               unlinkedOnly: '',
               rtriResult: '',
+              historyOfTest: '',
             });
           }}
-          className={`group flex flex-col justify-between h-[76px] rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+          className={`group flex flex-col justify-between min-h-[92px] rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer shadow-xs hover:shadow-md ${
             isLinkedActive
               ? 'border-emerald-400 bg-emerald-50/40 ring-2 ring-emerald-500/20 shadow-xs'
               : 'border-slate-200/90 bg-white hover:border-emerald-200 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between w-full h-5">
-            <span className="text-[11.5px] font-medium text-slate-600 flex items-center gap-1.5">
-              <span className="p-1 rounded-md bg-emerald-50 text-emerald-600">
-                <CheckCircle2 className="h-3 w-3" />
+            <span className="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-4 w-4" />
               </span>
               បញ្ជូនទៅ ART
             </span>
@@ -153,7 +170,7 @@ export function KPISummary({
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold font-mono tracking-tight text-emerald-600">
+            <span className="text-[28px] xl:text-[32px] font-black font-sans tabular-nums leading-none tracking-tight text-emerald-600">
               {linked.toLocaleString()}
             </span>
           </div>
@@ -168,27 +185,28 @@ export function KPISummary({
               hivResult: isUnlinkedActive ? '' : '2',
               linkedOnly: '',
               rtriResult: '',
+              historyOfTest: '',
             });
           }}
-          className={`group flex flex-col justify-between h-[76px] rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+          className={`group flex flex-col justify-between min-h-[92px] rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer shadow-xs hover:shadow-md ${
             isUnlinkedActive
               ? 'border-amber-400 bg-amber-50/50 ring-2 ring-amber-500/20 shadow-xs'
               : 'border-slate-200/90 bg-white hover:border-amber-200 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between w-full h-5">
-            <span className="text-[11.5px] font-medium text-slate-600 flex items-center gap-1.5">
-              <span className="p-1 rounded-md bg-amber-50 text-amber-600">
-                <AlertTriangle className="h-3 w-3" />
+            <span className="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
+                <AlertTriangle className="h-4 w-4" />
               </span>
               មិនទាន់បញ្ជូន ART
             </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100/80 text-amber-800 border border-amber-200">
+            <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-amber-100/80 text-amber-800 border border-amber-200">
               {unlinkedRate}%
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold font-mono tracking-tight text-amber-600">
+            <span className="text-[28px] xl:text-[32px] font-black font-sans tabular-nums leading-none tracking-tight text-amber-600">
               {unlinked.toLocaleString()}
             </span>
           </div>
@@ -203,28 +221,65 @@ export function KPISummary({
               hivResult: isRecentActive ? '' : '2',
               unlinkedOnly: '',
               linkedOnly: '',
+              historyOfTest: '',
             });
           }}
-          className={`group flex flex-col justify-between h-[76px] rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
+          className={`group flex flex-col justify-between min-h-[92px] rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer shadow-xs hover:shadow-md ${
             isRecentActive
               ? 'border-purple-400 bg-purple-50/40 ring-2 ring-purple-500/20 shadow-xs'
               : 'border-slate-200/90 bg-white hover:border-purple-200 hover:shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between w-full h-5">
-            <span className="text-[11.5px] font-medium text-slate-600 flex items-center gap-1.5">
-              <span className="p-1 rounded-md bg-purple-50 text-purple-600">
-                <Clock className="h-3 w-3" />
+            <span className="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="p-1.5 rounded-lg bg-purple-50 text-purple-600">
+                <Clock className="h-4 w-4" />
               </span>
               ឆ្លងថ្មី
             </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-purple-50 text-purple-700 border border-purple-100">
+            <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-100">
               {recencyRate}%
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold font-mono tracking-tight text-purple-600">
+            <span className="text-[28px] xl:text-[32px] font-black font-sans tabular-nums leading-none tracking-tight text-purple-600">
               {recent.toLocaleString()}
+            </span>
+          </div>
+        </button>
+
+        {/* 6. Retest (Previously Tested - history_of_test = 2) */}
+        <button
+          type="button"
+          onClick={() => {
+            applyPreset({
+              historyOfTest: isRetestActive ? '' : '2',
+              hivResult: '',
+              unlinkedOnly: '',
+              linkedOnly: '',
+              rtriResult: '',
+            });
+          }}
+          className={`group flex flex-col justify-between min-h-[92px] rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer shadow-xs hover:shadow-md ${
+            isRetestActive
+              ? 'border-indigo-400 bg-indigo-50/40 ring-2 ring-indigo-500/20 shadow-xs'
+              : 'border-slate-200/90 bg-white hover:border-indigo-200 hover:shadow-2xs'
+          }`}
+        >
+          <div className="flex items-center justify-between w-full h-5">
+            <span className="text-[12px] font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
+                <RotateCcw className="h-4 w-4" />
+              </span>
+              តេស្តឡើងវិញ
+            </span>
+            <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+              {retestRate}%
+            </span>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-[28px] xl:text-[32px] font-black font-sans tabular-nums leading-none tracking-tight text-indigo-600">
+              {retest.toLocaleString()}
             </span>
           </div>
         </button>
@@ -282,7 +337,7 @@ export function KPISummary({
                   <span className="h-4 w-4 rounded-full bg-sky-600 text-white flex items-center justify-center text-[10px] font-mono">1</span>
                   ធ្វើតេស្តសរុប
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200/60 text-slate-700">100%</span>
+                <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-slate-200/60 text-slate-700">100%</span>
               </div>
               <div className="my-auto text-lg font-bold font-mono text-slate-900">{total.toLocaleString()}</div>
             </button>
@@ -309,7 +364,7 @@ export function KPISummary({
                   <span className="h-4 w-4 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-mono">2</span>
                   រកឃើញវិជ្ជមាន
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700">Yield {reactiveRate}%</span>
+                <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Yield {reactiveRate}%</span>
               </div>
               <div className="my-auto text-lg font-bold font-mono text-rose-600">{reactive.toLocaleString()}</div>
             </button>
@@ -336,7 +391,7 @@ export function KPISummary({
                   <span className="h-4 w-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-mono">3</span>
                   បានបញ្ជូន ART
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-700">{linkageRate}%</span>
+                <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">{linkageRate}%</span>
               </div>
               <div className="my-auto text-lg font-bold font-mono text-emerald-600">{linked.toLocaleString()}</div>
             </button>
@@ -363,7 +418,7 @@ export function KPISummary({
                   <span className="h-4 w-4 rounded-full bg-amber-600 text-white flex items-center justify-center text-[10px] font-mono">4</span>
                   នៅសល់មិនទាន់បញ្ជូន
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-700">{unlinkedRate}%</span>
+                <span className="text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">{unlinkedRate}%</span>
               </div>
               <div className="my-auto text-lg font-bold font-mono text-amber-600">{unlinked.toLocaleString()}</div>
             </button>

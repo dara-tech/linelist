@@ -209,8 +209,10 @@ export function DataTable({
         header: 'ប្រវត្តិធ្វើតេស្ត',
         cell: (info) => {
           const val = Number(info.getValue());
-          if (val === 1) return <span className="text-xs text-slate-700">លើកដំបូង</span>;
+          const isCross = Number(info.row.original?.is_cross_retest) === 1;
           if (val === 2) return <span className="text-xs text-slate-600">ធ្លាប់ធ្វើតេស្ត</span>;
+          if (isCross) return <span className="text-xs font-medium text-sky-700">ធ្លាប់ធ្វើតេស្ត (ឆ្លងមូលដ្ឋាន)</span>;
+          if (val === 1) return <span className="text-xs text-slate-700">លើកដំបូង</span>;
           return <span className="text-slate-400 text-xs">-</span>;
         },
       },
