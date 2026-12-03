@@ -129,25 +129,25 @@ export function TptDashboardView({
                     dataKey="started_in_quarter"
                     name="08. ចាប់ផ្តើមក្នុងត្រីមាស"
                     fill={REGIMEN_COLORS.started_in_quarter}
-                    radius={[4, 4, 0, 0]}
+                    radius={[0, 0, 0, 0]}
                   />
                   <Bar
                     dataKey="started"
                     name="10.4 ចាប់ផ្តើម TPT"
                     fill={REGIMEN_COLORS.started}
-                    radius={[4, 4, 0, 0]}
+                    radius={[0, 0, 0, 0]}
                   />
                   <Bar
                     dataKey="completed"
                     name="10.5 បានបញ្ចប់ TPT"
                     fill={REGIMEN_COLORS.completed}
-                    radius={[4, 4, 0, 0]}
+                    radius={[0, 0, 0, 0]}
                   />
                   <Bar
                     dataKey="continuing"
                     name="កំពុងបន្ត TPT"
                     fill={REGIMEN_COLORS.continuing}
-                    radius={[4, 4, 0, 0]}
+                    radius={[0, 0, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -181,14 +181,14 @@ export function TptDashboardView({
                     dataKey="started"
                     name="10.4 ចាប់ផ្តើម TPT"
                     fill="#6366f1"
-                    radius={[4, 4, 0, 0]}
+                    radius={[0, 0, 0, 0]}
                     barSize={24}
                   />
                   <Bar
                     dataKey="completed"
                     name="10.5 បានបញ្ចប់ TPT"
                     fill="#10b981"
-                    radius={[4, 4, 0, 0]}
+                    radius={[0, 0, 0, 0]}
                     barSize={24}
                   />
                   <Line

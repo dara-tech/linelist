@@ -9,7 +9,7 @@ export async function getHierarchy(req, res) {
     const [ods] = await pool.query(
       'SELECT od_code, name_en, name_kh, province_id FROM tblods ORDER BY name_en ASC'
     );
-    const [sites] = await pool.query(`
+    let [sites] = await pool.query(`
       SELECT
         art_site_code AS site_code,
         site_name,
@@ -21,6 +21,27 @@ export async function getHierarchy(req, res) {
         AND TRIM(art_site_code) != ''
       ORDER BY site_name ASC
     `);
+
+    const mainUserId = req.query.mainUserId ? String(req.query.mainUserId).trim() : '';
+    if (mainUserId) {
+      try {
+        const [userRows] = await pool.query(
+          'SELECT site_code FROM tblusers WHERE id = ? LIMIT 1',
+          [mainUserId]
+        );
+        const userSiteCode = userRows?.[0]?.site_code ? String(userRows[0].site_code).trim() : '';
+        if (userSiteCode) {
+          const filteredSites = sites.filter(
+            (s) => String(s.site_code).trim().toLowerCase() === userSiteCode.toLowerCase()
+          );
+          if (filteredSites.length > 0) {
+            sites = filteredSites;
+          }
+        }
+      } catch (userErr) {
+        console.warn('mainUserId site lookup skipped:', userErr.message);
+      }
+    }
 
     return res.json({
       success: true,

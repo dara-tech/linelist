@@ -15,6 +15,7 @@ import {
   getActiveArtTptExcelExportUrl,
   triggerFileDownload,
 } from './lib/api';
+import { fetchDhis2UserScope, applyUserScopeToHierarchy } from './lib/dhis2UserScope';
 
 const VALID_VIEWS = new Set(['dashboard', 'active_linelist', 'linelist']);
 
@@ -45,6 +46,8 @@ export default function App() {
   }, []);
 
   const [hierarchy, setHierarchy] = useState({ provinces: [], ods: [], sites: [] });
+  const [lockedFilters, setLockedFilters] = useState({});
+  const [isScopeReady, setIsScopeReady] = useState(false);
   const [filters, setFilters] = useState(() => ({
     provinceId: '',
     odCode: '',
@@ -176,11 +179,31 @@ export default function App() {
   }, [isDashboardWidget]);
 
   useEffect(() => {
-    fetchHierarchy()
-      .then((h) => {
-        if (h) setHierarchy(h);
+    fetchDhis2UserScope()
+      .then(async (userScope) => {
+        const params = userScope?.isScoped && userScope?.mainDbsId
+          ? { mainUserId: userScope.mainDbsId }
+          : {};
+        const h = await fetchHierarchy(params);
+        if (!h) return;
+        const { scopedHierarchy, lockedFilters: locked } = applyUserScopeToHierarchy(h, userScope);
+        setHierarchy(scopedHierarchy);
+        const backendLocked =
+          h.sites?.length === 1
+            ? {
+                provinceId: String(h.sites[0].province_id || ''),
+                odCode: String(h.sites[0].od_code || ''),
+                siteCode: String(h.sites[0].site_code || ''),
+              }
+            : {};
+        const finalLocked = Object.keys(locked).length > 0 ? locked : backendLocked;
+        if (Object.keys(finalLocked).length > 0) {
+          setLockedFilters(finalLocked);
+          setFilters((prev) => ({ ...prev, ...finalLocked }));
+        }
       })
-      .catch((e) => console.warn('Hierarchy load error:', e));
+      .catch((e) => console.warn('Hierarchy load error:', e))
+      .finally(() => setIsScopeReady(true));
   }, []);
 
   const loadDashboards = useCallback(async () => {
@@ -238,13 +261,15 @@ export default function App() {
   );
 
   useEffect(() => {
+    if (!isScopeReady) return;
     loadDashboards();
-  }, [loadDashboards]);
+  }, [isScopeReady, loadDashboards]);
 
   useEffect(() => {
+    if (!isScopeReady) return;
     if (activeView === 'linelist') loadLineList(1);
     else if (activeView === 'active_linelist') loadActiveLineList(1);
-  }, [activeView, loadLineList, loadActiveLineList]);
+  }, [isScopeReady, activeView, loadLineList, loadActiveLineList]);
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -256,9 +281,9 @@ export default function App() {
 
   const handleResetFilters = () => {
     setFilters({
-      provinceId: '',
-      odCode: '',
-      siteCode: '',
+      provinceId: lockedFilters.provinceId || '',
+      odCode: lockedFilters.odCode || '',
+      siteCode: lockedFilters.siteCode || '',
       dateFrom: defaultPeriod.dateFrom,
       dateTo: defaultPeriod.dateTo,
       drugName: '',

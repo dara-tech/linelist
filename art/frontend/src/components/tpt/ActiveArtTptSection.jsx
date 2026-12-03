@@ -257,7 +257,7 @@ export function ActiveArtTptSection({
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#334155', fontWeight: 600 }} />
                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
                   <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
-                  <Bar dataKey="count" name="ចំនួនអ្នកជំងឺ" radius={[6, 6, 0, 0]} barSize={76}>
+                  <Bar dataKey="count" name="ចំនួនអ្នកជំងឺ" radius={[0, 0, 0, 0]} barSize={76}>
                     {cascadeChartData.map((entry, idx) => (
                       <Cell key={idx} fill={entry.fill} />
                     ))}

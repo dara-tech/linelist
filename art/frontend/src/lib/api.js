@@ -14,8 +14,8 @@ const api = axios.create({
   timeout: 120000,
 });
 
-export async function fetchHierarchy() {
-  const { data } = await api.get('/hierarchy');
+export async function fetchHierarchy(params = {}) {
+  const { data } = await api.get('/hierarchy', { params });
   return data.data;
 }
 

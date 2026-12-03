@@ -252,7 +252,7 @@ export function GeoCoverageChartCard({
                       dataKey={s.key}
                       name={s.label}
                       fill={s.color}
-                      radius={[3, 3, 0, 0]}
+                      radius={[0, 0, 0, 0]}
                       maxBarSize={22}
                     />
                   ))}
