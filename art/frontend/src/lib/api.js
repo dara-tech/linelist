@@ -65,6 +65,26 @@ export function getActiveArtTptExcelExportUrl(params = {}) {
   return `${API_BASE}/tpt/active-export/excel?${query.toString()}`;
 }
 
+export async function fetchDqSummary(params = {}) {
+  const { data } = await api.get('/dq/summary', { params });
+  return data?.data || data;
+}
+
+export async function fetchDqLineList(params = {}) {
+  const { data } = await api.get('/dq/linelist', { params });
+  return data;
+}
+
+export function getDqExcelExportUrl(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      query.append(k, v);
+    }
+  });
+  return `${API_BASE}/dq/export/excel?${query.toString()}`;
+}
+
 export async function triggerFileDownload(url, filename) {
   const res = await fetch(url);
   if (!res.ok) {

@@ -38,6 +38,7 @@ export function TopContextToolbar({
   isLoading = false,
   activeView = 'dashboard',
   onSelectView,
+  isDq = false,
 }) {
   const [isOrgModalOpen, setIsOrgModalOpen] = useState(false);
   const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
@@ -124,7 +125,8 @@ export function TopContextToolbar({
             <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
           </button>
 
-          {/* Regimen Dropdown */}
+          {/* Regimen Dropdown (hidden in DQ mode) */}
+          {!isDq && (
           <Select
             value={filters.drugName || ''}
             onValueChange={(val) => onChangeFilter('drugName', val)}
@@ -141,8 +143,10 @@ export function TopContextToolbar({
               'border-[var(--app-header-bar-bg)] font-semibold text-[var(--app-header-bar-bg)] bg-sky-50/60'
             )}
           />
+          )}
 
-          {/* Age Group Dropdown */}
+          {/* Age Group Dropdown (hidden in DQ mode) */}
+          {!isDq && (
           <Select
             value={filters.ageGroup || ''}
             onValueChange={(val) => onChangeFilter('ageGroup', val)}
@@ -158,6 +162,7 @@ export function TopContextToolbar({
               'border-[var(--app-header-bar-bg)] font-semibold text-[var(--app-header-bar-bg)] bg-sky-50/60'
             )}
           />
+          )}
 
           {/* Sex Dropdown */}
           <Select
@@ -228,7 +233,7 @@ export function TopContextToolbar({
 
         {/* Right: View Switcher + Excel */}
         <div className="flex shrink-0 items-center gap-1.5">
-          {onSelectView && (
+          {!isDq && onSelectView && (
             <div className="flex h-8 items-center gap-0.5 rounded-md bg-slate-100 p-0.5 text-xs">
               {VIEW_TABS.map(({ id, label, Icon }) => {
                 const active = activeView === id;

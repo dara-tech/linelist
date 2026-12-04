@@ -5,6 +5,7 @@ import { TptLineListView } from './components/tpt/TptLineListView';
 import { ActiveArtTptLineListView } from './components/tpt/ActiveArtTptLineListView';
 import { TptDetailSheet } from './components/tpt/TptDetailSheet';
 import { TptDrilldownModal } from './components/modals/TptDrilldownModal';
+import { ArtDqDashboardView } from './components/dq/ArtDqDashboardView';
 import {
   fetchHierarchy,
   fetchTptDashboard,
@@ -18,6 +19,9 @@ import {
 import { fetchDhis2UserScope, applyUserScopeToHierarchy } from './lib/dhis2UserScope';
 
 const VALID_VIEWS = new Set(['dashboard', 'active_linelist', 'linelist']);
+const APP_TARGET = import.meta.env.VITE_APP_TARGET || 'tpt';
+const IS_DQ_TARGET = APP_TARGET.startsWith('dq');
+const IS_DQ_WIDGET = APP_TARGET === 'dq-widget';
 
 export default function App() {
   const isDashboardWidget = useMemo(() => {
@@ -340,9 +344,12 @@ export default function App() {
           isLoading={isLoadingDash || isLoadingActive || isLoadingList || isLoadingActiveList}
           activeView={activeView}
           onSelectView={setActiveView}
+          isDq={IS_DQ_TARGET}
         />
 
-        {activeView === 'dashboard' ? (
+        {IS_DQ_TARGET ? (
+          <ArtDqDashboardView filters={filters} isWidget={IS_DQ_WIDGET} />
+        ) : activeView === 'dashboard' ? (
           <TptDashboardView
             activeData={activeData}
             isLoadingActive={isLoadingActive}
