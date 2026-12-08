@@ -2,9 +2,9 @@ import axios from 'axios';
 
 export function resolveApiBase() {
   if (typeof window !== 'undefined' && window.location.pathname.includes('/api/apps/')) {
-    return import.meta.env.VITE_API_BASE_URL || '/tpt-api';
+    return import.meta.env.VITE_API_BASE_URL || '/apiv1';
   }
-  return import.meta.env.VITE_STANDALONE_API_BASE || '/api';
+  return import.meta.env.VITE_STANDALONE_API_BASE || '/apiv1';
 }
 
 export const API_BASE = resolveApiBase();

@@ -1,0 +1,70 @@
+-- Eligible for MMD (reduced scan)
+
+WITH tblvisit AS (
+    SELECT clinicid
+    FROM (
+        SELECT
+            clinicid,
+            ROW_NUMBER() OVER (PARTITION BY clinicid ORDER BY DatVisit DESC) AS rn
+        FROM (
+            SELECT clinicid, DatVisit
+            FROM tblavmain
+            WHERE DatVisit <= :EndDate
+
+            UNION ALL
+
+            SELECT clinicid, DatVisit
+            FROM tblcvmain
+            WHERE DatVisit <= :EndDate
+        ) all_visits
+    ) latest_visit
+    WHERE rn = 1
+),
+tblimain AS (
+    SELECT ClinicID, "15+" AS typepatients, Sex
+    FROM tblaimain
+    WHERE DafirstVisit <= :EndDate
+
+    UNION ALL
+
+    SELECT ClinicID, "≤14" AS typepatients, Sex
+    FROM tblcimain
+    WHERE DafirstVisit <= :EndDate
+),
+tblart AS (
+    SELECT ClinicID, ART, TIMESTAMPDIFF(MONTH, DaArt, :EndDate) AS nmonthART
+    FROM tblaart
+    WHERE DaArt <= :EndDate
+
+    UNION ALL
+
+    SELECT ClinicID, ART, TIMESTAMPDIFF(MONTH, DaArt, :EndDate) AS nmonthART
+    FROM tblcart
+    WHERE DaArt <= :EndDate
+),
+tblexit AS (
+    SELECT clinicid, status
+    FROM tblavpatientstatus
+    WHERE da <= :EndDate
+
+    UNION ALL
+
+    SELECT clinicid, status
+    FROM tblcvpatientstatus
+    WHERE da <= :EndDate
+)
+
+SELECT
+    '11.1. Eligible MMD' AS Indicator,
+    IFNULL(SUM(IF(i.Sex = 1 AND i.typepatients = '≤14', 1, 0)), 0) AS Male_0_14,
+    IFNULL(SUM(IF(i.Sex = 0 AND i.typepatients = '≤14', 1, 0)), 0) AS Female_0_14,
+    IFNULL(SUM(IF(i.Sex = 1 AND i.typepatients = '15+', 1, 0)), 0) AS Male_over_14,
+    IFNULL(SUM(IF(i.Sex = 0 AND i.typepatients = '15+', 1, 0)), 0) AS Female_over_14,
+    IFNULL(COUNT(*), 0) AS TOTAL
+FROM tblvisit v
+LEFT JOIN tblimain i ON i.ClinicID = v.clinicid
+LEFT JOIN tblart a ON a.ClinicID = v.clinicid
+LEFT JOIN tblexit e ON e.clinicid = v.clinicid
+WHERE e.status IS NULL
+  AND a.ART IS NOT NULL
+  AND a.nmonthART >= 6;
