@@ -39,6 +39,7 @@ export function TopContextToolbar({
   activeView = 'dashboard',
   onSelectView,
   isDq = false,
+  isTableCount = false,
 }) {
   const [isOrgModalOpen, setIsOrgModalOpen] = useState(false);
   const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
@@ -111,6 +112,7 @@ export function TopContextToolbar({
           </button>
 
           {/* Period Trigger */}
+          {!isTableCount && (
           <button
             type="button"
             onClick={() => setIsPeriodModalOpen(true)}
@@ -124,6 +126,7 @@ export function TopContextToolbar({
             <span className="truncate">{periodLabel}</span>
             <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
           </button>
+          )}
 
           {/* Regimen Dropdown (hidden in DQ mode) */}
           {!isDq && (
@@ -165,6 +168,7 @@ export function TopContextToolbar({
           )}
 
           {/* Sex Dropdown */}
+          {!isTableCount && (
           <Select
             value={filters.sex ?? ''}
             onValueChange={(val) => onChangeFilter('sex', val)}
@@ -180,6 +184,7 @@ export function TopContextToolbar({
               'border-[var(--app-header-bar-bg)] font-semibold text-[var(--app-header-bar-bg)] bg-sky-50/60'
             )}
           />
+          )}
 
           {/* Search */}
           <div className="relative flex items-center shrink-0">
@@ -255,6 +260,7 @@ export function TopContextToolbar({
             </div>
           )}
 
+          {!isTableCount && (
           <button
             type="button"
             onClick={onExportExcel}
@@ -265,6 +271,7 @@ export function TopContextToolbar({
             <Download className="h-3.5 w-3.5" />
             <span>{isExporting ? 'កំពុងទាញ...' : 'Excel'}</span>
           </button>
+          )}
         </div>
       </div>
 

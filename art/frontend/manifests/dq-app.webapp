@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "name": "ART Data Quality",
+  "description": "DHIS2 ART Data Quality Dashboard & Patient Issue Line List bridging main_dbs PreART/ART records",
+  "appType": "APP",
+  "launch_path": "index.html",
+  "icons": {
+    "48": "nchads-logo.png"
+  },
+  "developer": {
+    "name": "HIV / ART Program Team",
+    "url": "https://mpi.nchads.gov.kh"
+  },
+  "default_locale": "en",
+  "activities": {
+    "dhis": {
+      "href": "*"
+    }
+  }
+}

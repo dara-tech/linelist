@@ -1,0 +1,21 @@
+{
+  "appType": "APP",
+  "short_name": "art-table-count",
+  "name": "ART Site Table Counts",
+  "description": "NCHADS ART Site Table Row Counts (qa_count_rows_table_by_site) with CSV Export",
+  "version": "1.0.0",
+  "launch_path": "index.html",
+  "default_locale": "km",
+  "activities": {
+    "dhis": {
+      "href": "*"
+    }
+  },
+  "icons": {
+    "48": "nchads-logo.png",
+    "128": "nchads-logo.png"
+  },
+  "developer": {
+    "name": "NCHADS"
+  }
+}

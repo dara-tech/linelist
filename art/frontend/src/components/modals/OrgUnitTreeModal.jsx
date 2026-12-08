@@ -128,7 +128,7 @@ export function OrgUnitTreeModal({
         return {
           key: `od-${o.od_code}`,
           id: o.od_code,
-          name: o.name_kh || o.name_en,
+          name: `OD ${o.name_kh || o.name_en}`,
           type: 'od',
           provinceId: p.id,
           odCode: o.od_code,
@@ -153,6 +153,29 @@ export function OrgUnitTreeModal({
         children: odNodes,
       };
     });
+
+    if (sites.length === 1) {
+      const s = sites[0];
+      return [
+        {
+          key: `site-${s.site_code}`,
+          id: s.site_code,
+          name: s.site_name,
+          type: 'site',
+          provinceId: s.province_id,
+          odCode: s.od_code,
+          siteCode: s.site_code,
+        },
+      ];
+    }
+
+    if (provinces.length === 1 && ods.length === 1) {
+      return provinceNodes[0]?.children || [];
+    }
+
+    if (provinces.length === 1) {
+      return provinceNodes;
+    }
 
     return [
       {
@@ -358,18 +381,20 @@ export function OrgUnitTreeModal({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
-              onClick={() => {
-                onSelectOrgUnit('', '', '', 'គ្រប់ទីតាំង');
-                onClose();
-              }}
-            >
-              គ្រប់មណ្ឌល (ទូទាំងប្រទេស)
-            </Button>
+            {provinces.length > 1 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
+                onClick={() => {
+                  onSelectOrgUnit('', '', '', 'គ្រប់ទីតាំង');
+                  onClose();
+                }}
+              >
+                គ្រប់មណ្ឌល (ទូទាំងប្រទេស)
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"

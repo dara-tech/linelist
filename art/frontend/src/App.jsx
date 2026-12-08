@@ -6,6 +6,7 @@ import { ActiveArtTptLineListView } from './components/tpt/ActiveArtTptLineListV
 import { TptDetailSheet } from './components/tpt/TptDetailSheet';
 import { TptDrilldownModal } from './components/modals/TptDrilldownModal';
 import { ArtDqDashboardView } from './components/dq/ArtDqDashboardView';
+import { SiteTableCountView } from './components/dq/SiteTableCountView';
 import {
   fetchHierarchy,
   fetchTptDashboard,
@@ -22,6 +23,7 @@ const VALID_VIEWS = new Set(['dashboard', 'active_linelist', 'linelist']);
 const APP_TARGET = import.meta.env.VITE_APP_TARGET || 'tpt';
 const IS_DQ_TARGET = APP_TARGET.startsWith('dq');
 const IS_DQ_WIDGET = APP_TARGET === 'dq-widget';
+const IS_TABLE_COUNT_TARGET = APP_TARGET.startsWith('table-count');
 
 export default function App() {
   const isDashboardWidget = useMemo(() => {
@@ -344,10 +346,13 @@ export default function App() {
           isLoading={isLoadingDash || isLoadingActive || isLoadingList || isLoadingActiveList}
           activeView={activeView}
           onSelectView={setActiveView}
-          isDq={IS_DQ_TARGET}
+          isDq={IS_DQ_TARGET || IS_TABLE_COUNT_TARGET}
+          isTableCount={IS_TABLE_COUNT_TARGET}
         />
 
-        {IS_DQ_TARGET ? (
+        {IS_TABLE_COUNT_TARGET ? (
+          <SiteTableCountView filters={filters} />
+        ) : IS_DQ_TARGET ? (
           <ArtDqDashboardView filters={filters} isWidget={IS_DQ_WIDGET} />
         ) : activeView === 'dashboard' ? (
           <TptDashboardView

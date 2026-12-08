@@ -6,6 +6,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import apiRoutes from './routes/api.js';
 import { prewarmActiveTptCache } from './services/activeTptService.js';
+import { prewarmArtDqCache } from './services/artDqService.js';
 
 dotenv.config();
 
@@ -86,4 +87,5 @@ if (clientDistPath) {
 app.listen(PORT, () => {
   console.log(`🚀 ART TPT Dashboard Backend running on http://localhost:${PORT}`);
   prewarmActiveTptCache();
+  prewarmArtDqCache();
 });

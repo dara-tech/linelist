@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:dq-app": "node -e \"const {execSync}=require('child_process'),fs=require('fs'); execSync('npx vite build --outDir dist-dq-app',{stdio:'inherit',env:{...process.env,VITE_APP_TARGET:'dq-app'}}); fs.copyFileSync('manifests/dq-app.webapp','dist-dq-app/manifest.webapp');\"",
+    "build:dq-widget": "node -e \"const {execSync}=require('child_process'),fs=require('fs'); execSync('npx vite build --outDir dist-dq-widget',{stdio:'inherit',env:{...process.env,VITE_APP_TARGET:'dq-widget'}}); fs.copyFileSync('manifests/dq-widget.webapp','dist-dq-widget/manifest.webapp');\"",
+    "build:table-count-app": "node -e \"const {execSync}=require('child_process'),fs=require('fs'); execSync('npx vite build --outDir dist-table-count-app',{stdio:'inherit',env:{...process.env,VITE_APP_TARGET:'table-count-app'}}); fs.copyFileSync('manifests/table-count-app.webapp','dist-table-count-app/manifest.webapp');\"",
+    "build:table-count-widget": "node -e \"const {execSync}=require('child_process'),fs=require('fs'); execSync('npx vite build --outDir dist-table-count-widget',{stdio:'inherit',env:{...process.env,VITE_APP_TARGET:'table-count-widget'}}); fs.copyFileSync('manifests/table-count-widget.webapp','dist-table-count-widget/manifest.webapp');\"",
     "preview": "vite preview"
   },
   "dependencies": {

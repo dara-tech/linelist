@@ -241,6 +241,7 @@ export function GeoCoverageChartCard({
                   />
                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
                   <Tooltip
+                    cursor={{ fill: 'rgba(14, 165, 233, 0.06)' }}
                     contentStyle={{ borderRadius: 8, borderColor: '#e2e8f0', fontSize: 12 }}
                     labelFormatter={(_, items) => items?.[0]?.payload?.fullLabel || ''}
                     formatter={(val, name) => [Number(val).toLocaleString(), name]}
@@ -283,6 +284,7 @@ export function GeoCoverageChartCard({
                   />
                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
                   <Tooltip
+                    cursor={{ fill: 'rgba(14, 165, 233, 0.06)' }}
                     contentStyle={{ borderRadius: 8, borderColor: '#e2e8f0', fontSize: 12 }}
                     labelFormatter={(_, items) => items?.[0]?.payload?.fullLabel || ''}
                     formatter={(val, name) => [Number(val).toLocaleString(), name]}

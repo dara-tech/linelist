@@ -1,0 +1,21 @@
+{
+  "appType": "DASHBOARD_WIDGET",
+  "short_name": "art-table-count-widget",
+  "name": "ART Site Table Counts Widget",
+  "description": "NCHADS ART Site Table Row Counts Dashboard Widget (qa_count_rows_table_by_site)",
+  "version": "1.0.0",
+  "launch_path": "index.html",
+  "default_locale": "km",
+  "activities": {
+    "dhis": {
+      "href": "*"
+    }
+  },
+  "icons": {
+    "48": "nchads-logo.png",
+    "128": "nchads-logo.png"
+  },
+  "developer": {
+    "name": "NCHADS"
+  }
+}

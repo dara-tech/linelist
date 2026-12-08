@@ -67,11 +67,21 @@ export async function fetchDhis2UserScope() {
     // Superusers or national-level users (level 1) can see all sites
     const isSuperuser = authorities.includes('ALL');
     const hasNationalOu = orgUnits.some((ou) => ou.level === 1);
-    if (isSuperuser || (hasNationalOu && !mainDbsId) || (orgUnits.length === 0 && !mainDbsId)) {
+    if (isSuperuser || (hasNationalOu && !mainDbsId)) {
       return {
         isScoped: false,
         mainDbsId,
         user: { id: me.id, username: me.username, displayName: me.displayName },
+      };
+    }
+
+    if (orgUnits.length === 0 && !mainDbsId) {
+      return {
+        isScoped: true,
+        isUnmapped: true,
+        mainDbsId: null,
+        user: { id: me.id, username: me.username, displayName: me.displayName },
+        orgUnits: [],
       };
     }
 
@@ -87,7 +97,61 @@ export async function fetchDhis2UserScope() {
 }
 
 export function applyUserScopeToHierarchy(hierarchy, userScope) {
-  if (!userScope?.isScoped || !userScope.orgUnits?.length) {
+  if (!userScope?.isScoped) {
+    return {
+      scopedHierarchy: hierarchy,
+      lockedFilters: {},
+    };
+  }
+
+  if (userScope.isUnmapped) {
+    return {
+      scopedHierarchy: { provinces: [], ods: [], sites: [] },
+      lockedFilters: { siteCode: '__UNMAPPED__' },
+    };
+  }
+
+  if (userScope.mainDbsId) {
+    if (!hierarchy?.sites?.length) {
+      return {
+        scopedHierarchy: { provinces: [], ods: [], sites: [] },
+        lockedFilters: { siteCode: '__UNMAPPED__' },
+      };
+    }
+    if (hierarchy.sites.length === 1) {
+      return {
+        scopedHierarchy: hierarchy,
+        lockedFilters: {
+          provinceId: String(hierarchy.sites[0].province_id || ''),
+          odCode: String(hierarchy.sites[0].od_code || ''),
+          siteCode: String(hierarchy.sites[0].site_code),
+        },
+      };
+    }
+    if (hierarchy.ods?.length === 1) {
+      return {
+        scopedHierarchy: hierarchy,
+        lockedFilters: {
+          provinceId: String(hierarchy.ods[0].province_id || ''),
+          odCode: String(hierarchy.ods[0].od_code || ''),
+        },
+      };
+    }
+    if (hierarchy.provinces?.length === 1) {
+      return {
+        scopedHierarchy: hierarchy,
+        lockedFilters: {
+          provinceId: String(hierarchy.provinces[0].id || ''),
+        },
+      };
+    }
+    return {
+      scopedHierarchy: hierarchy,
+      lockedFilters: {},
+    };
+  }
+
+  if (!userScope.orgUnits?.length) {
     return {
       scopedHierarchy: hierarchy,
       lockedFilters: {},
@@ -97,7 +161,11 @@ export function applyUserScopeToHierarchy(hierarchy, userScope) {
   const ouCodes = new Set(userScope.orgUnits.map((o) => normalize(o.code)).filter(Boolean));
   const ouNames = new Set(
     userScope.orgUnits
-      .flatMap((o) => [normalize(o.name), normalize(o.displayName)])
+      .flatMap((o) => {
+        const raw = [normalize(o.name), normalize(o.displayName)].filter(Boolean);
+        const stripped = raw.map((n) => n.replace(/^\d+\.\s*/, '').trim()).filter(Boolean);
+        return [...raw, ...stripped];
+      })
       .filter(Boolean)
   );
 

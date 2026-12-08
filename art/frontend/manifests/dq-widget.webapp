@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "name": "ART Data Quality Widget",
+  "description": "DHIS2 Dashboard Widget for ART Data Quality KPIs & Top Issues",
+  "appType": "DASHBOARD_WIDGET",
+  "launch_path": "index.html",
+  "icons": {
+    "48": "nchads-logo.png"
+  },
+  "developer": {
+    "name": "HIV / ART Program Team",
+    "url": "https://mpi.nchads.gov.kh"
+  },
+  "default_locale": "en",
+  "activities": {
+    "dhis": {
+      "href": "*"
+    }
+  }
+}

@@ -1,4 +1,13 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { getDbPool } from '../config/db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DQ_QUERIES_DIR = path.join(__dirname, '../dq_queries');
+const SQL_SUMMARY_TBLAIMAIN = fs.readFileSync(path.join(DQ_QUERIES_DIR, 'dqa_summary_tblaimain.sql'), 'utf8');
+const SQL_DQA01_DETAILS = fs.readFileSync(path.join(DQ_QUERIES_DIR, 'dqa01_vcct_details.sql'), 'utf8');
+const SQL_DQA01_COUNT = fs.readFileSync(path.join(DQ_QUERIES_DIR, 'dqa01_vcct_count.sql'), 'utf8');
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const COUNT_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -490,13 +499,7 @@ export async function queryDqLineList(filters = {}, { page = 1, limit = 50, maxR
   const offset = maxRows ? 0 : (page - 1) * limit;
 
   const rowsPromise = pool.query(
-    `SELECT m.site_code, m.ClinicID AS clinic_id, COALESCE(a.ART, m.Artnum, '') AS art_num,
-            m.DafirstVisit AS record_date, m.Vcctcode, m.VcctID
-     FROM tblaimain m
-     LEFT JOIN tblaart a ON a.site_code = m.site_code AND a.ClinicID = m.ClinicID
-     ${whereSql}
-     ORDER BY m.site_code, m.ClinicID
-     LIMIT ? OFFSET ?`,
+    SQL_DQA01_DETAILS.replace('{{WHERE_CLAUSE}}', whereSql),
     [...params, Number(effectiveLimit), Number(offset)]
   );
 
@@ -506,10 +509,7 @@ export async function queryDqLineList(filters = {}, { page = 1, limit = 50, maxR
     [[rows]] = await Promise.all([rowsPromise]);
   } else {
     const countPromise = pool.query(
-      `SELECT COUNT(*) AS total
-       FROM tblaimain m
-       LEFT JOIN tblaart a ON a.site_code = m.site_code AND a.ClinicID = m.ClinicID
-       ${whereSql}`,
+      SQL_DQA01_COUNT.replace('{{WHERE_CLAUSE}}', whereSql),
       params
     );
     const [[rowsRes], [countRes]] = await Promise.all([rowsPromise, countPromise]);

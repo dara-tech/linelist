@@ -75,6 +75,11 @@ export async function fetchDqLineList(params = {}) {
   return data;
 }
 
+export async function fetchSiteTableCounts(siteCode) {
+  const { data } = await api.get('/dq/table-counts', { params: { siteCode } });
+  return data;
+}
+
 export function getDqExcelExportUrl(params = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {

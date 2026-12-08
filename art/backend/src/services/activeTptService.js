@@ -140,8 +140,8 @@ export async function getActiveArtTptDataset(dateFromInput, dateToInput) {
                AND (TRIM(d.Reason) = '' OR LOWER(d.Reason) LIKE '%complete%'))
                AND v.DatVisit BETWEEN ? AND ? THEN 1 ELSE 0 END) AS stopped_in_q,
           SUBSTRING_INDEX(MAX(CONCAT(v.DatVisit, '|', d.DrugName)), '|', -1) AS latest_drug,
-          MIN(CASE WHEN d.Status = 0 THEN v.DatVisit END) AS tpt_start_date,
-          MAX(CASE WHEN d.Status = 1 THEN v.DatVisit END) AS tpt_end_date,
+          MAX(CASE WHEN d.Status = 0 THEN v.DatVisit END) AS tpt_start_date,
+          MAX(CASE WHEN d.Status = 1 THEN d.Da END) AS tpt_end_date,
           SUBSTRING_INDEX(MAX(CONCAT(v.DatVisit, '|', COALESCE(TRIM(d.Reason), ''))), '|', -1) AS latest_reason
         FROM tblavtptdrug d
         JOIN tblavmain v ON d.site_code = v.site_code AND d.Vid = v.Vid
@@ -169,8 +169,8 @@ export async function getActiveArtTptDataset(dateFromInput, dateToInput) {
                AND (TRIM(d.Reason) = '' OR LOWER(d.Reason) LIKE '%complete%'))
                AND v.DatVisit BETWEEN ? AND ? THEN 1 ELSE 0 END) AS stopped_in_q,
           SUBSTRING_INDEX(MAX(CONCAT(v.DatVisit, '|', d.DrugName)), '|', -1) AS latest_drug,
-          MIN(CASE WHEN d.Status = 0 THEN v.DatVisit END) AS tpt_start_date,
-          MAX(CASE WHEN d.Status = 1 THEN v.DatVisit END) AS tpt_end_date,
+          MAX(CASE WHEN d.Status = 0 THEN v.DatVisit END) AS tpt_start_date,
+          MAX(CASE WHEN d.Status = 1 THEN d.Da END) AS tpt_end_date,
           SUBSTRING_INDEX(MAX(CONCAT(v.DatVisit, '|', COALESCE(TRIM(d.Reason), ''))), '|', -1) AS latest_reason
         FROM tblcvtptdrug d
         JOIN tblcvmain v ON d.site_code = v.site_code AND d.Vid = v.Vid
@@ -212,7 +212,16 @@ export async function getActiveArtTptDataset(dateFromInput, dateToInput) {
           tptEndDate = t.tpt_end_date || (hasValidInitEnd ? p.init_end_tpt : null);
           reason = t.latest_reason || '';
 
-          if (t.has_complete === 1 || p.init_tpt === 1) {
+          const startMs = tptStartDate ? new Date(tptStartDate).getTime() : NaN;
+          const endMs = tptEndDate ? new Date(tptEndDate).getTime() : NaN;
+          const durationMonths =
+            !isNaN(startMs) && !isNaN(endMs) ? (endMs - startMs) / (1000 * 60 * 60 * 24 * 30) : 0;
+          const firstChar = String(drugName || '').trim().charAt(0);
+          const isDurationComplete =
+            (firstChar === '3' && durationMonths >= 2.5) ||
+            (firstChar === '6' && durationMonths >= 5.5);
+
+          if (isDurationComplete || t.has_complete === 1 || p.init_tpt === 1) {
             tptStatus = 'completed';
           } else if (t.has_stopped === 1) {
             tptStatus = 'stopped';

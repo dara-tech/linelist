@@ -62,6 +62,29 @@ const DQA_COMPONENTS = [
   { id: '7. ភាពសម្ងាត់ (Confidentiality)', kh: '7. ភាពសម្ងាត់', en: 'Confidentiality' },
 ];
 
+const DQA_20_CARDS = [
+  { code: 'DQA-01', title: '១. ការភ្ជាប់ទិន្នន័យ VCCT', sub: 'Vcctcode / VcctID' },
+  { code: 'ART-DEM-01', title: '២. ខ្វះភេទ ឬថ្ងៃខែឆ្នាំកំណើត', sub: 'Sex / DaBirth' },
+  { code: 'ART-LNK-03', title: '៣. ទិន្នន័យ Main ≠ ART', sub: 'DaART / Artnum' },
+  { code: 'ART-DEM-04', title: '៤. កុមារចុះឈ្មោះក្នុងមនុស្សពេញវ័យ', sub: 'Age ≤ 14 in Adult' },
+  { code: 'ART-LNK-01', title: '៥. ខ្វះលេខ ART ឬថ្ងៃចាប់ផ្តើម', sub: 'ART / DaArt' },
+  { code: 'ART-DEM-03', title: '៦. កាលបរិច្ឆេទបញ្ច្រាសគ្នា', sub: 'Birth > HIV > Visit' },
+  { code: 'ART-TPT-01', title: '៧. ថ្ងៃចាប់ផ្តើម/បញ្ឈប់ TPT ខុស', sub: 'DaStartTPT / DaEndTPT' },
+  { code: 'ART-STS-01', title: '៨. ស្ថានភាពអ្នកជំងឺ/ផ្ទេរចេញ', sub: 'OffIn / Status' },
+  { code: 'ART-LAB-03', title: '៩. លទ្ធផល VL / CD4 ខុសទម្រង់', sub: 'HIVLoad / CD4' },
+  { code: 'ART-DUP-01', title: '១០. លេខ ART ស្ទួនលើ ClinicID', sub: 'Duplicate ART #' },
+  { code: 'ART-VIS-01', title: '១១. ថ្ងៃមកពិនិត្យ/ណាត់ជួបខុស', sub: 'DatVisit / DaApp' },
+  { code: 'ART-ARV-01', title: '១២. ការផ្តល់ថ្នាំ ARV មិនត្រឹមត្រូវ', sub: 'Drug / Qty' },
+  { code: 'DQA-13', title: '១៣. Active តែមិនទាន់ចាប់ផ្តើម ART', sub: 'Active Pre-ART' },
+  { code: 'ART-XTB-01', title: '១៤. កំណត់ត្រាគ្មានទម្រង់ចុះឈ្មោះ', sub: 'Orphaned Visit' },
+  { code: 'ART-DUP-02', title: '១៥. មកពិនិត្យស្ទួនក្នុងថ្ងៃតែមួយ', sub: 'Duplicate Visit' },
+  { code: 'DQA-16', title: '១៦. កុមារអាយុ ≥ ១៥ ឆ្នាំមិនទាន់ផ្ទេរ', sub: 'Pediatric ≥ 15' },
+  { code: 'DQA-17', title: '១៧. បាត់មុខ LTFU គ្មានស្ថានភាព', sub: 'Overdue > 90d' },
+  { code: 'ART-VIS-02', title: '១៨. ទម្ងន់ / កម្ពស់ខុសប្រក្រតី', sub: 'Weight / Height' },
+  { code: 'ART-LAB-04', title: '១៩. ថ្ងៃយកសំណាកមុនថ្ងៃកំណើត', sub: 'DaCollect < DaBirth' },
+  { code: 'ART-LNK-04', title: '២០. ផ្ទេរចូលខ្វះឈ្មោះមណ្ឌលដើម', sub: 'OffIn=1 / SiteName' },
+];
+
 function getDqaType(issueCode = '', category = '') {
   if (issueCode.startsWith('ART-DUP') || category === 'Duplicates') {
     return '5. ភាពត្រឹមត្រូវបច្ចេកទេស (Integrity & Uniqueness)';
@@ -92,6 +115,7 @@ export function ArtDqDashboardView({ filters, isWidget = false }) {
     issueCode: '',
     search: '',
   });
+  const [selectedSiteCode, setSelectedSiteCode] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
 
   useEffect(() => {
@@ -103,11 +127,12 @@ export function ArtDqDashboardView({ filters, isWidget = false }) {
     const p = {};
     if (filters?.provinceId) p.provinceId = filters.provinceId;
     if (filters?.odCode) p.odCode = filters.odCode;
-    if (filters?.siteCode) p.siteCode = filters.siteCode;
+    if (selectedSiteCode) p.siteCode = selectedSiteCode;
+    else if (filters?.siteCode) p.siteCode = filters.siteCode;
     if (filters?.ageGroup) p.ageGroup = filters.ageGroup;
     if (filters?.sex) p.sex = filters.sex;
     return p;
-  }, [filters]);
+  }, [filters, selectedSiteCode]);
 
   const loadSummary = useCallback(async () => {
     setIsLoadingSummary(true);
@@ -194,6 +219,20 @@ export function ArtDqDashboardView({ filters, isWidget = false }) {
   const totalPatients = Number(kpis.totalPatients || 0);
   const patientsWithIssues = Number(kpis.patientsWithIssues || 0);
   const totalIssues = Number(kpis.totalIssues || 0);
+  const bySiteTop = useMemo(
+    () =>
+      [...(summary?.bySite || [])]
+        .sort((a, b) => Number(b.total || 0) - Number(a.total || 0))
+        .slice(0, 15),
+    [summary]
+  );
+  const byRuleChart = useMemo(
+    () =>
+      [...(summary?.byRule || [])]
+        .map((r) => ({ ...r, issueCode: r.issueCode || r.code, count: Number(r.count || 0) }))
+        .sort((a, b) => b.count - a.count),
+    [summary]
+  );
   const criticalIssues = Number(kpis.criticalIssues ?? kpis.criticalCount ?? 0);
   const warningIssues = Number(kpis.warningIssues ?? kpis.warningCount ?? 0);
   const cleanRate =
@@ -350,6 +389,113 @@ export function ArtDqDashboardView({ filters, isWidget = false }) {
           <span className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
             <ShieldAlert className="w-5 h-5" />
           </span>
+        </div>
+      </div>
+
+      {/* 20 Individual Mini-Chart DQA Cards (Click to Filter Line List) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+        {DQA_20_CARDS.map((card, idx) => {
+          const ruleData = (summary?.byRule || []).find((r) => (r.issueCode || r.code) === card.code);
+          const count = Number(ruleData?.count || 0);
+          const totalRef = Math.max(1, Number(kpis.totalInitial || totalIssues || 1));
+          const pct = Math.min(100, Math.round((count / totalRef) * 100));
+          const isSelected = dqFilters.issueCode === card.code;
+          const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+          return (
+            <button
+              key={card.code}
+              type="button"
+              onClick={() =>
+                setDqFilters((p) => ({
+                  ...p,
+                  issueCode: p.issueCode === card.code ? '' : card.code,
+                }))
+              }
+              className={`text-left bg-white border rounded-2xl p-3.5 shadow-sm transition-all cursor-pointer ${
+                isSelected
+                  ? 'border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/40'
+                  : 'border-slate-200/90 hover:border-slate-300 hover:shadow'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="text-[11px] font-bold text-slate-800 leading-snug line-clamp-2">
+                  {card.title}
+                </div>
+                <span className="text-sm font-bold text-slate-900 tabular-nums shrink-0">
+                  {isLoadingSummary ? '...' : count.toLocaleString()}
+                </span>
+              </div>
+              <div className="text-[10px] font-mono text-slate-400 mt-1">{card.sub}</div>
+              <div className="mt-2.5 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${Math.max(count > 0 ? 4 : 0, pct)}%`, backgroundColor: color }}
+                />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Clickable Site Chart */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-bold text-slate-800">
+            ចំនួនអ្នកជំងឺមាន VCCT តាមមណ្ឌល (ចុចលើក្រាហ្វដើម្បីច្រោះបញ្ជី)
+          </h3>
+          {selectedSiteCode && (
+            <button
+              type="button"
+              onClick={() => setSelectedSiteCode('')}
+              className="text-xs font-medium text-blue-600 hover:underline"
+            >
+              សម្អាត ({selectedSiteCode})
+            </button>
+          )}
+        </div>
+        <div className="h-64">
+          {isLoadingSummary ? (
+            <div className="h-full bg-slate-50 rounded-xl animate-pulse" />
+          ) : bySiteTop.length === 0 ? (
+            <div className="h-full flex items-center justify-center text-xs text-slate-400">
+              មិនមានទិន្នន័យទេ
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={bySiteTop} margin={{ top: 8, right: 16, left: 0, bottom: 28 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="site_name"
+                  tick={{ fontSize: 10 }}
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                  height={50}
+                />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar
+                  dataKey="total"
+                  name="ចំនួន"
+                  radius={[4, 4, 0, 0]}
+                  cursor="pointer"
+                  onClick={(entry) => {
+                    if (entry?.site_code) {
+                      setSelectedSiteCode((prev) => (prev === entry.site_code ? '' : entry.site_code));
+                    }
+                  }}
+                >
+                  {bySiteTop.map((entry, idx) => (
+                    <Cell
+                      key={entry.site_code}
+                      fill={CATEGORY_COLORS[idx % CATEGORY_COLORS.length]}
+                      opacity={!selectedSiteCode || selectedSiteCode === entry.site_code ? 1 : 0.35}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
 

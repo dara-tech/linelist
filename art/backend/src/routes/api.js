@@ -9,6 +9,12 @@ import {
   getActiveArtTptLineList,
   exportActiveArtTptExcel,
 } from '../controllers/tptController.js';
+import {
+  getDqSummary,
+  getDqLineList,
+  exportDqExcel,
+  getTableCountsBySite,
+} from '../controllers/dqController.js';
 
 const router = express.Router();
 
@@ -28,5 +34,10 @@ router.get('/tpt/export/excel', exportTptExcel);
 router.get('/tpt/active-cohort', getActiveArtTptDashboard);
 router.get('/tpt/active-linelist', getActiveArtTptLineList);
 router.get('/tpt/active-export/excel', exportActiveArtTptExcel);
+
+router.get('/dq/summary', getDqSummary);
+router.get('/dq/linelist', getDqLineList);
+router.get('/dq/export/excel', exportDqExcel);
+router.get('/dq/table-counts', getTableCountsBySite);
 
 export default router;
